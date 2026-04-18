@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Priority CPU Scheduling – Non-Preemptive Algorithm | VaultKit</title>
+    <meta name="description" content="Learn Priority CPU scheduling algorithm with interactive Gantt chart, waiting time & turnaround time calculation. Complete guide with non-preemptive approach, advantages, disadvantages, and real-life applications.">
+    <meta name="keywords" content="Priority scheduling, CPU scheduling, non-preemptive, operating system, Gantt chart, waiting time, turnaround time, OS algorithm, priority queue">
+    <meta name="author" content="VaultKit Technologies">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://vaultkit-tools.vercel.app/priority.html">
+    <meta property="og:title" content="Priority CPU Scheduling Simulator – Non-Preemptive">
+    <meta property="og:description" content="Interactive Priority scheduling visualizer with Gantt chart, waiting time & turnaround time. Perfect for OS students.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vaultkit-tools.vercel.app/priority.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* ----- GLOBAL STYLES (consistent with FCFS/SJF/RR pages, purple accent) ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #0F172A;
+            line-height: 1.5;
+        }
+
+        /* Navbar - sky blue (same as others) */
+        .navbar {
+            background: #299ACE;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .logo i { font-size: 1.8rem; }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Main container */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #E2E8F0;
+        }
+
+        .tool-status {
+            display: inline-block;
+            background: #E0F2FE;
+            color: #299ACE;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #64748B;
+            margin-bottom: 2rem;
+        }
+
+        /* Process table (with Priority column) */
+        .process-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.5rem;
+        }
+
+        .process-table th, .process-table td {
+            border: 1px solid #E2E8F0;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .process-table th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #299ACE;
+        }
+
+        .process-table input {
+            width: 80px;
+            padding: 0.4rem;
+            text-align: center;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .remove-row {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #94A3B8;
+            transition: 0.2s;
+            padding: 0 0.3rem;
+        }
+        .remove-row:hover { color: #EF4444; }
+
+        .btn-add {
+            background: #299ACE;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            transition: 0.2s;
+        }
+        .btn-add:hover { background: #1E7BA3; }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #299ACE;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1E7BA3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* Gantt chart - purple accent for Priority */
+        .gantt-container {
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+        .gantt-chart {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            justify-content: flex-start;
+        }
+        .gantt-block {
+            background: #8B5CF6;
+            color: white;
+            padding: 0.5rem;
+            text-align: center;
+            border-radius: 8px;
+            min-width: 70px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        /* Results table */
+        .results {
+            background: #F8FAFC;
+            padding: 1rem;
+            border-radius: 16px;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .results table {
+            width: 100%;
+            min-width: 550px;
+            border-collapse: collapse;
+        }
+        .results th, .results td {
+            border: 1px solid #E2E8F0;
+            padding: 0.6rem;
+            text-align: center;
+        }
+        .results p {
+            margin-top: 1rem;
+            font-weight: 500;
+            background: #EDE9FE;
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 40px;
+        }
+
+        /* Blog article (purple accents) */
+        .blog-article {
+            margin: 2rem 0;
+        }
+        .blog-article h2 {
+            font-size: 1.6rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            color: #8B5CF6;
+        }
+        .blog-article h3 {
+            font-size: 1.3rem;
+            margin: 1rem 0 0.5rem;
+            color: #1E293B;
+        }
+        .blog-article p {
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            color: #334155;
+        }
+        .blog-article ul, .blog-article ol {
+            margin-left: 1.8rem;
+            margin-bottom: 1rem;
+        }
+        .formula-box {
+            background: #EDE9FE;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.95rem;
+            border-left: 4px solid #8B5CF6;
+        }
+        .example-box {
+            background: #F1F5F9;
+            border-left: 4px solid #8B5CF6;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 8px;
+        }
+
+        .footer {
+            background: #0F172A;
+            color: #94A3B8;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Responsive (same as other pages) */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+                padding: 1rem;
+            }
+            .main-container {
+                padding: 1rem;
+            }
+            .tool-card {
+                padding: 1rem;
+            }
+            .page-title {
+                font-size: 1.5rem;
+            }
+            .process-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+            .process-table input {
+                width: 65px;
+                padding: 0.3rem;
+            }
+            .gantt-block {
+                min-width: 60px;
+                font-size: 0.7rem;
+                padding: 0.3rem;
+            }
+            .blog-article h2 {
+                font-size: 1.3rem;
+            }
+            .btn {
+                padding: 0.6rem 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><i class="fas fa-microchip"></i> CPU Scheduler</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="fcfs.html">FCFS</a></li>
+            <li><a href="sjf.html">SJF</a></li>
+            <li><a href="priority.html" class="active">Priority</a></li>
+            <li><a href="round-robin.html">Round Robin</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-container">
+        <div class="tool-card">
+            <div class="tool-status">⚡ Priority Scheduling (Non-Preemptive)</div>
+            <h1 class="page-title">Priority Scheduling</h1>
+            <p class="page-subtitle">Processes are executed based on priority (lower number = higher priority). Non-preemptive – once a process starts, it runs to completion.</p>
+
+            <!-- Process Table with Priority Column -->
+            <div id="processInputs">
+                <table class="process-table" id="processTable">
+                    <thead>
+                        <tr><th>Process</th><th>Arrival Time</th><th>Burst Time</th><th>Priority (lower = higher)</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td>P1</td>
+                            <td><input type="number" class="arrival" value="0" step="1" min="0"></td>
+                            <td><input type="number" class="burst" value="6" step="1" min="1"></td>
+                            <td><input type="number" class="priority" value="2" step="1" min="1"></td>
+                            <td><button class="remove-row">❌</button></td>
+                         </tr>
+                        <tr>
+                            <td>P2</td>
+                            <td><input type="number" class="arrival" value="1" step="1" min="0"></td>
+                            <td><input type="number" class="burst" value="3" step="1" min="1"></td>
+                            <td><input type="number" class="priority" value="1" step="1" min="1"></td>
+                            <td><button class="remove-row">❌</button></td>
+                         </tr>
+                        <tr>
+                            <td>P3</td>
+                            <td><input type="number" class="arrival" value="2" step="1" min="0"></td>
+                            <td><input type="number" class="burst" value="8" step="1" min="1"></td>
+                            <td><input type="number" class="priority" value="4" step="1" min="1"></td>
+                            <td><button class="remove-row">❌</button></td>
+                         </tr>
+                        <tr>
+                            <td>P4</td>
+                            <td><input type="number" class="arrival" value="3" step="1" min="0"></td>
+                            <td><input type="number" class="burst" value="4" step="1" min="1"></td>
+                            <td><input type="number" class="priority" value="3" step="1" min="1"></td>
+                            <td><button class="remove-row">❌</button></td>
+                         </tr>
+                    </tbody>
+                </table>
+                <button id="addRow" class="btn-add"><i class="fas fa-plus"></i> Add Process</button>
+            </div>
+
+            <div class="btn-group">
+                <button id="simulateBtn" class="btn btn-primary"><i class="fas fa-play"></i> Simulate Priority</button>
+                <button id="resetBtn" class="btn btn-secondary"><i class="fas fa-trash-alt"></i> Reset</button>
+            </div>
+
+            <div id="results" style="display: none;">
+                <div class="gantt-container"><h3>📊 Gantt Chart</h3><div id="ganttChart" class="gantt-chart"></div></div>
+                <div class="results" id="metrics"></div>
+            </div>
+
+            <!-- Blog-Style Explanation (Priority focus) -->
+            <div class="blog-article">
+                <div class="formula-box">
+                    <strong>📐 Formulas (Priority Scheduling)</strong><br>
+                    Turnaround Time = Completion Time – Arrival Time<br>
+                    Waiting Time = Turnaround Time – Burst Time<br>
+                    Average WT = (Σ WT) / n<br>
+                    Average TAT = (Σ TAT) / n
+                </div>
+
+                <h2>What is Priority Scheduling?</h2>
+                <p><strong>Priority Scheduling</strong> is a CPU scheduling algorithm where each process is assigned a priority (typically an integer). The CPU is allocated to the process with the highest priority (lowest numeric value = highest priority). In the <strong>non‑preemptive</strong> version, once a process starts execution, it runs to completion regardless of new higher‑priority arrivals. This algorithm can be used in both batch and real‑time systems, but it may cause <strong>starvation</strong> of low‑priority processes if high‑priority jobs keep arriving.</p>
+
+                <h2>How Non-Preemptive Priority Works (Step by Step)</h2>
+                <p>At each scheduling decision, the ready queue is scanned for processes that have arrived. The process with the smallest priority number (highest priority) is selected. If multiple processes share the same priority, the one that arrived earlier (or original order) is chosen. The process runs to completion. The Gantt chart blocks represent each uninterrupted execution, with width proportional to burst time.</p>
+
+                <div class="example-box">
+                    <strong>📌 Example Walkthrough (Priority: lower = higher):</strong><br>
+                    P1(0,6,2), P2(1,3,1), P3(2,8,4), P4(3,4,3)<br>
+                    – Time 0: only P1 → runs 0‑6.<br>
+                    – Time 6: ready P2(priority1), P3(4), P4(3) → highest priority = P2 → runs 6‑9.<br>
+                    – Time 9: ready P3(4), P4(3) → P4 (priority3) runs 9‑13.<br>
+                    – Time 13: P3 runs 13‑21.<br>
+                    Completion: P1=6, P2=9, P4=13, P3=21.<br>
+                    Turnaround: P1=6-0=6, P2=9-1=8, P4=13-3=10, P3=21-2=19.<br>
+                    Waiting: P1=6-6=0, P2=8-3=5, P4=10-4=6, P3=19-8=11.<br>
+                    <strong>Average waiting time = (0+5+6+11)/4 = 5.5</strong>
+                </div>
+
+                <h2>Real‑Life Applications</h2>
+                <ul>
+                    <li><strong>Real‑time operating systems</strong> (hard real‑time tasks get highest priority).</li>
+                    <li><strong>Batch systems</strong> where user‑assigned priorities determine job order.</li>
+                    <li><strong>Interrupt handling</strong> – higher priority hardware interrupts preempt lower ones (though often preemptive).</li>
+                    <li><strong>Background vs foreground processes</strong> in general‑purpose OS.</li>
+                </ul>
+
+                <h2>Advantages of Priority Scheduling</h2>
+                <ul>
+                    <li><strong>Supports real‑time requirements</strong> by assigning critical tasks higher priority.</li>
+                    <li><strong>Flexible</strong> – priorities can be static (user‑assigned) or dynamic (adjusted by OS).</li>
+                    <li><strong>Simple to implement</strong> in non‑preemptive form.</li>
+                </ul>
+
+                <h2>Disadvantages of Priority Scheduling</h2>
+                <ul>
+                    <li><strong>Starvation (Indefinite blocking):</strong> Low‑priority processes may never execute if high‑priority jobs keep arriving.</li>
+                    <li><strong>Aging</strong> is required to prevent starvation (gradually increase priority of waiting processes).</li>
+                    <li><strong>Priority inversion</strong> can occur in preemptive versions.</li>
+                    <li>Choosing appropriate priorities can be difficult.</li>
+                </ul>
+
+                <h2>Why Learn Priority Scheduling?</h2>
+                <p>Priority scheduling is the foundation for many modern OS schedulers (e.g., Linux’s real‑time scheduling classes). Understanding its non‑preemptive version helps you grasp the trade‑offs between responsiveness and fairness. Use the simulator above to experiment with different arrival times, burst times, and priorities. See how a single high‑priority process can delay lower‑priority tasks – a classic starvation scenario!</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 VaultKit Products – CPU Scheduling Simulator</p>
+    </footer>
+
+    <script>
+        // Helper: get processes from table (including priority)
+        function getProcesses() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            return Array.from(rows).map((row, idx) => ({
+                id: `P${idx+1}`,
+                arrival: parseInt(row.querySelector('.arrival').value) || 0,
+                burst: parseInt(row.querySelector('.burst').value) || 1,
+                priority: parseInt(row.querySelector('.priority').value) || 1
+            }));
+        }
+
+        // Non-preemptive Priority Scheduling (lower priority number = higher priority)
+        function simulatePriority() {
+            let processes = getProcesses();
+            if (processes.length === 0) {
+                alert("Please add at least one process.");
+                return;
+            }
+
+            // Work on a copy
+            let remaining = processes.map(p => ({ ...p, remaining: p.burst }));
+            let currentTime = 0;
+            let gantt = [];
+            let completed = [];
+
+            while (remaining.length > 0) {
+                // Find all processes that have arrived by currentTime
+                let available = remaining.filter(p => p.arrival <= currentTime);
+                if (available.length === 0) {
+                    // Jump to the next arrival time
+                    currentTime = Math.min(...remaining.map(p => p.arrival));
+                    continue;
+                }
+                // Select process with smallest priority number (highest priority)
+                // If tie, choose the one with smallest arrival time (original order)
+                available.sort((a,b) => {
+                    if (a.priority !== b.priority) return a.priority - b.priority;
+                    return a.arrival - b.arrival;
+                });
+                let selected = available[0];
+                let start = currentTime;
+                let finish = currentTime + selected.burst;
+                gantt.push({ process: selected.id, start, finish, duration: selected.burst });
+                completed.push({
+                    id: selected.id,
+                    arrival: selected.arrival,
+                    burst: selected.burst,
+                    priority: selected.priority,
+                    finish: finish,
+                    tat: finish - selected.arrival,
+                    wt: (finish - selected.arrival) - selected.burst
+                });
+                currentTime = finish;
+                // Remove selected process from remaining
+                remaining = remaining.filter(p => p.id !== selected.id);
+            }
+
+            // Calculate averages
+            const totalWT = completed.reduce((sum, p) => sum + p.wt, 0);
+            const totalTAT = completed.reduce((sum, p) => sum + p.tat, 0);
+            const avgWT = totalWT / completed.length;
+            const avgTAT = totalTAT / completed.length;
+
+            // Render Gantt Chart
+            const ganttDiv = document.getElementById('ganttChart');
+            ganttDiv.innerHTML = '';
+            gantt.forEach(block => {
+                const div = document.createElement('div');
+                div.className = 'gantt-block';
+                let width = Math.max(55, block.duration * 10);
+                if (width > 140) width = 140;
+                div.style.width = `${width}px`;
+                div.textContent = `${block.process} [${block.start}→${block.finish}]`;
+                ganttDiv.appendChild(div);
+            });
+
+            // Render Results Table
+            const metricsDiv = document.getElementById('metrics');
+            metricsDiv.innerHTML = `
+                <h3>📈 Scheduling Results</h3>
+                <div style="overflow-x: auto;">
+                    <table style="min-width: 600px;">
+                        <thead>
+                            <tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th><th>Completion</th><th>Turnaround</th><th>Waiting</th></tr>
+                        </thead>
+                        <tbody>
+                            ${completed.map(p => `
+                                <tr>
+                                    <td>${p.id}</td>
+                                    <td>${p.arrival}</td>
+                                    <td>${p.burst}</td>
+                                    <td>${p.priority}</td>
+                                    <td>${p.finish}</td>
+                                    <td>${p.tat}</td>
+                                    <td>${p.wt}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <p><i class="fas fa-chart-line"></i> <strong>Average Waiting Time:</strong> ${avgWT.toFixed(2)} &nbsp;|&nbsp; 
+                <strong>Average Turnaround Time:</strong> ${avgTAT.toFixed(2)}</p>
+            `;
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Remove row and re-index
+        function attachRemoveEvents() {
+            document.querySelectorAll('.remove-row').forEach(btn => {
+                btn.onclick = function() {
+                    const tbody = document.getElementById('tableBody');
+                    if (tbody.children.length > 1) {
+                        this.closest('tr').remove();
+                        Array.from(tbody.children).forEach((row, idx) => {
+                            row.cells[0].textContent = `P${idx+1}`;
+                        });
+                    } else {
+                        alert("At least one process required");
+                    }
+                };
+            });
+        }
+
+        // Add new row (with default priority 1)
+        document.getElementById('addRow').addEventListener('click', () => {
+            const tbody = document.getElementById('tableBody');
+            const newIdx = tbody.children.length + 1;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>P${newIdx}</td>
+                <td><input type="number" class="arrival" value="0" step="1" min="0"></td>
+                <td><input type="number" class="burst" value="1" step="1" min="1"></td>
+                <td><input type="number" class="priority" value="1" step="1" min="1"></td>
+                <td><button class="remove-row">❌</button></td>
+            `;
+            tbody.appendChild(row);
+            attachRemoveEvents();
+        });
+
+        // Reset to default 4 processes with sample priorities
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('results').style.display = 'none';
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = `
+                <tr>
+                    <td>P1</td>
+                    <td><input type="number" class="arrival" value="0" step="1" min="0"></td>
+                    <td><input type="number" class="burst" value="6" step="1" min="1"></td>
+                    <td><input type="number" class="priority" value="2" step="1" min="1"></td>
+                    <td><button class="remove-row">❌</button></td>
+                 </tr>
+                <tr>
+                    <td>P2</td>
+                    <td><input type="number" class="arrival" value="1" step="1" min="0"></td>
+                    <td><input type="number" class="burst" value="3" step="1" min="1"></td>
+                    <td><input type="number" class="priority" value="1" step="1" min="1"></td>
+                    <td><button class="remove-row">❌</button></td>
+                 </tr>
+                <tr>
+                    <td>P3</td>
+                    <td><input type="number" class="arrival" value="2" step="1" min="0"></td>
+                    <td><input type="number" class="burst" value="8" step="1" min="1"></td>
+                    <td><input type="number" class="priority" value="4" step="1" min="1"></td>
+                    <td><button class="remove-row">❌</button></td>
+                 </tr>
+                <tr>
+                    <td>P4</td>
+                    <td><input type="number" class="arrival" value="3" step="1" min="0"></td>
+                    <td><input type="number" class="burst" value="4" step="1" min="1"></td>
+                    <td><input type="number" class="priority" value="3" step="1" min="1"></td>
+                    <td><button class="remove-row">❌</button></td>
+                 </tr>
+            `;
+            attachRemoveEvents();
+        });
+
+        // Event binding
+        document.getElementById('simulateBtn').addEventListener('click', simulatePriority);
+        attachRemoveEvents();
+    </script>
+</body>
+</html>

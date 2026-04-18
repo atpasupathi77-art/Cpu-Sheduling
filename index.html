@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CPU Scheduling Simulator – FCFS, SJF, Priority, Round Robin | VaultKit</title>
+    <meta name="description" content="Interactive CPU scheduling algorithm visualizer. Learn FCFS, SJF, Priority, Round Robin with Gantt charts, waiting time & turnaround time. Free, client-side tool for OS students.">
+    <meta name="keywords" content="cpu scheduling, fcfs, sjf, priority scheduling, round robin, gantt chart, operating system, os algorithm, waiting time, turnaround time">
+    <meta name="author" content="VaultKit Technologies">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://vaultkit-tools.vercel.app/">
+    <!-- Open Graph / Social Media -->
+    <meta property="og:title" content="CPU Scheduling Simulator – FCFS, SJF, Priority, Round Robin">
+    <meta property="og:description" content="Interactive visualizer for CPU scheduling algorithms. Compare FCFS, SJF, Priority, Round Robin with Gantt charts and performance metrics.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vaultkit-tools.vercel.app/">
+    <meta property="og:image" content="https://vaultkit-tools.vercel.app/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="CPU Scheduling Simulator">
+    <meta name="twitter:description" content="Learn CPU scheduling algorithms interactively.">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .algorithm-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+        .algorithm-card {
+            background: white;
+            border-radius: 20px;
+            padding: 1.5rem;
+            border: 1px solid #E2E8F0;
+            text-decoration: none;
+            transition: 0.3s;
+            display: block;
+        }
+        .algorithm-card:hover {
+            transform: translateY(-4px);
+            border-color: #299ACE;
+            box-shadow: 0 12px 24px -12px rgba(41,154,206,0.2);
+        }
+        .algorithm-icon {
+            font-size: 2rem;
+            color: #299ACE;
+            margin-bottom: 0.5rem;
+        }
+        .algorithm-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #0F172A;
+        }
+        .algorithm-desc {
+            color: #64748B;
+            font-size: 0.85rem;
+        }
+        .seo-content {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E2E8F0;
+        }
+        .seo-content h2 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .seo-content p {
+            color: #475569;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><i class="fas fa-microchip"></i> CPU Scheduler</a>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="fcfs.html">FCFS</a></li>
+            <li><a href="sjf.html">SJF</a></li>
+            <li><a href="priority.html">Priority</a></li>
+            <li><a href="round-robin.html">Round Robin</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-container">
+        <div class="tool-card">
+            <div class="tool-status">⚡ Interactive Learning Tool</div>
+            <h1 class="page-title">CPU Scheduling Algorithm Visualizer</h1>
+            <p class="page-subtitle">Understand how operating systems schedule processes. Visualize Gantt charts and compute waiting time, turnaround time.</p>
+
+            <div class="algorithm-grid">
+                <a href="fcfs.html" class="algorithm-card">
+                    <div class="algorithm-icon"><i class="fas fa-clock"></i></div>
+                    <div class="algorithm-title">FCFS</div>
+                    <div class="algorithm-desc">First Come First Serve – Non-preemptive, processes executed in order of arrival.</div>
+                </a>
+                <a href="sjf.html" class="algorithm-card">
+                    <div class="algorithm-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="algorithm-title">SJF</div>
+                    <div class="algorithm-desc">Shortest Job First – Non-preemptive, selects process with smallest burst time.</div>
+                </a>
+                <a href="priority.html" class="algorithm-card">
+                    <div class="algorithm-icon"><i class="fas fa-sort-amount-down"></i></div>
+                    <div class="algorithm-title">Priority</div>
+                    <div class="algorithm-desc">Priority Scheduling – Non-preemptive, higher priority (lower number) runs first.</div>
+                </a>
+                <a href="round-robin.html" class="algorithm-card">
+                    <div class="algorithm-icon"><i class="fas fa-sync-alt"></i></div>
+                    <div class="algorithm-title">Round Robin</div>
+                    <div class="algorithm-desc">Round Robin – Preemptive, each process gets a fixed time quantum.</div>
+                </a>
+            </div>
+
+            <div class="formula-section">
+                <h3>📊 Performance Metrics</h3>
+                <p><strong>Turnaround Time (TAT)</strong> = Completion Time – Arrival Time</p>
+                <p><strong>Waiting Time (WT)</strong> = Turnaround Time – Burst Time</p>
+                <p><strong>Average WT</strong> = (Sum of all waiting times) / (Number of processes)</p>
+                <p><strong>Average TAT</strong> = (Sum of all turnaround times) / (Number of processes)</p>
+            </div>
+
+            <!-- Extra SEO-friendly content -->
+            <div class="seo-content">
+                <h2>Why Learn CPU Scheduling Algorithms?</h2>
+                <p>CPU scheduling is a core concept in operating systems. It determines which process runs at any given time, affecting system performance, fairness, and responsiveness. Our interactive simulators let you experiment with four classic algorithms: First Come First Serve (FCFS), Shortest Job First (SJF), Priority Scheduling, and Round Robin. Each tool provides a dynamic Gantt chart, waiting time and turnaround time calculations, plus detailed explanations.</p>
+                <p>Whether you're a computer science student preparing for exams, a teacher demonstrating OS concepts, or a self‑learner, these visualizers will help you grasp the strengths and weaknesses of each scheduling policy.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 VaultKit Products – CPU Scheduling Simulator</p>
+    </footer>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "CPU Scheduling Simulator",
+        "url": "https://vaultkit-tools.vercel.app/",
+        "description": "Interactive CPU scheduling algorithm visualizer for FCFS, SJF, Priority, and Round Robin. Free, client-side tool for students and educators.",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://vaultkit-tools.vercel.app/?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+        }
+    }
+    </script>
+</body>
+</html>

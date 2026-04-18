@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FCFS CPU Scheduling – First Come First Serve Algorithm | VaultKit</title>
+    <meta name="description" content="Learn FCFS CPU scheduling algorithm with interactive Gantt chart, waiting time & turnaround time calculation. Complete guide with examples, advantages, disadvantages, and real‑life applications.">
+    <meta name="keywords" content="FCFS, First Come First Serve, CPU scheduling, operating system, Gantt chart, waiting time, turnaround time, OS algorithm, non-preemptive scheduling">
+    <meta name="author" content="VaultKit Technologies">
+    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+    <link rel="canonical" href="https://vaultkit-tools.vercel.app/fcfs.html">
+    <meta property="og:title" content="FCFS CPU Scheduling Simulator – First Come First Serve">
+    <meta property="og:description" content="Interactive FCFS scheduling visualizer with Gantt chart, waiting time & turnaround time. Perfect for OS students and teachers.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://vaultkit-tools.vercel.app/fcfs.html">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8FAFC;
+            color: #0F172A;
+            line-height: 1.5;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #299ACE;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: white;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        .logo i { font-size: 1.8rem; }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+            list-style: none;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tool-card {
+            background: white;
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #E2E8F0;
+        }
+
+        .tool-status {
+            display: inline-block;
+            background: #E0F2FE;
+            color: #299ACE;
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .page-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: #64748B;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Process Table */
+        .process-table-wrapper {
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .process-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 400px;
+        }
+
+        .process-table th, .process-table td {
+            border: 1px solid #E2E8F0;
+            padding: 0.75rem;
+            text-align: center;
+        }
+
+        .process-table th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #299ACE;
+        }
+
+        .process-table input {
+            width: 80px;
+            padding: 0.5rem;
+            text-align: center;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .btn-add {
+            background: #299ACE;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.2s;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-add:hover {
+            background: #1E7BA3;
+        }
+
+        .remove-row {
+            background: #FEE2E2;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: #DC2626;
+            transition: 0.2s;
+        }
+
+        .remove-row:hover {
+            background: #DC2626;
+            color: white;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 1.5rem 0;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: #299ACE;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1E7BA3;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #F1F5F9;
+            color: #334155;
+            border: 1px solid #E2E8F0;
+        }
+
+        .btn-secondary:hover {
+            background: #E2E8F0;
+        }
+
+        /* Gantt Chart */
+        .gantt-container {
+            margin: 1.5rem 0;
+            overflow-x: auto;
+        }
+
+        .gantt-chart {
+            display: flex;
+            gap: 4px;
+            min-width: min-content;
+        }
+
+        .gantt-block {
+            background: #F97316;
+            color: white;
+            padding: 0.6rem 0.8rem;
+            text-align: center;
+            border-radius: 8px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            white-space: nowrap;
+        }
+
+        /* Results */
+        .results-table-wrapper {
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        .results-table th, .results-table td {
+            border: 1px solid #E2E8F0;
+            padding: 0.6rem;
+            text-align: center;
+        }
+
+        .results-table th {
+            background: #F8FAFC;
+            font-weight: 600;
+            color: #299ACE;
+        }
+
+        .avg-stats {
+            background: #F1F5F9;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        /* Blog Content - FULL VERSION */
+        .blog-section {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #E2E8F0;
+        }
+
+        .blog-section h2 {
+            font-size: 1.4rem;
+            margin: 1.8rem 0 0.8rem;
+            color: #F97316;
+        }
+
+        .blog-section h3 {
+            font-size: 1.2rem;
+            margin: 1.2rem 0 0.6rem;
+            color: #1E293B;
+        }
+
+        .blog-section p {
+            color: #475569;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+        }
+
+        .blog-section ul, .blog-section ol {
+            margin-left: 1.8rem;
+            margin-bottom: 1rem;
+            color: #475569;
+        }
+
+        .blog-section li {
+            margin: 0.5rem 0;
+        }
+
+        .formula-box {
+            background: #FEF3C7;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            font-family: monospace;
+            border-left: 4px solid #F97316;
+        }
+
+        .example-box {
+            background: #F1F5F9;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            border-left: 4px solid #F97316;
+        }
+
+        .pros-cons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .pros, .cons {
+            flex: 1;
+            background: #F8FAFC;
+            padding: 1rem;
+            border-radius: 12px;
+        }
+
+        .pros h4, .cons h4 {
+            margin-bottom: 0.5rem;
+        }
+
+        .pros h4 { color: #10B981; }
+        .cons h4 { color: #EF4444; }
+
+        /* Footer */
+        .footer {
+            background: #0F172A;
+            color: #94A3B8;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 2rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                text-align: center;
+                padding: 1rem;
+            }
+            
+            .main-container {
+                padding: 1rem;
+            }
+            
+            .tool-card {
+                padding: 1rem;
+            }
+            
+            .page-title {
+                font-size: 1.4rem;
+            }
+            
+            .process-table input {
+                width: 60px;
+                padding: 0.3rem;
+            }
+            
+            .btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.85rem;
+            }
+            
+            .blog-section h2 {
+                font-size: 1.2rem;
+            }
+            
+            .blog-section h3 {
+                font-size: 1rem;
+            }
+            
+            .pros-cons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html" class="logo"><i class="fas fa-microchip"></i> CPU Scheduler</a>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="fcfs.html" class="active">FCFS</a></li>
+            <li><a href="sjf.html">SJF</a></li>
+            <li><a href="priority.html">Priority</a></li>
+            <li><a href="round-robin.html">Round Robin</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-container">
+        <div class="tool-card">
+            <div class="tool-status">⚡ First Come First Serve (Non-preemptive)</div>
+            <h1 class="page-title">FCFS Scheduling</h1>
+            <p class="page-subtitle">Processes are executed in the order they arrive. Add processes, set arrival time and burst time.</p>
+
+            <!-- Process Table -->
+            <div class="process-table-wrapper">
+                <table class="process-table" id="processTable">
+                    <thead>
+                        <tr><th>Process</th><th>Arrival Time</th><th>Burst Time</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>。<td>P1</td><td><input type="number" class="arrival" value="0" step="1"></td><td><input type="number" class="burst" value="5" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+                        <tr>。<td>P2</td><td><input type="number" class="arrival" value="1" step="1"></td><td><input type="number" class="burst" value="3" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+                        <tr>。<td>P3</td><td><input type="number" class="arrival" value="2" step="1"></td><td><input type="number" class="burst" value="8" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <button id="addRow" class="btn-add"><i class="fas fa-plus"></i> Add Process</button>
+
+            <div class="btn-group">
+                <button id="simulateBtn" class="btn btn-primary"><i class="fas fa-play"></i> Simulate FCFS</button>
+                <button id="resetBtn" class="btn btn-secondary"><i class="fas fa-trash-alt"></i> Reset</button>
+            </div>
+
+            <div id="results" style="display: none;">
+                <div class="gantt-container">
+                    <h3>📊 Gantt Chart</h3>
+                    <div id="ganttChart" class="gantt-chart"></div>
+                </div>
+                <div class="results-table-wrapper">
+                    <table class="results-table">
+                        <thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Completion</th><th>Turnaround</th><th>Waiting</th></tr></thead>
+                        <tbody id="metricsBody"></tbody>
+                    </table>
+                </div>
+                <div id="avgStats" class="avg-stats"></div>
+            </div>
+
+            <!-- FULL BLOG CONTENT -->
+            <div class="blog-section">
+                <div class="formula-box">
+                    <strong>📐 Key Formulas (FCFS)</strong><br>
+                    Turnaround Time (TAT) = Completion Time – Arrival Time<br>
+                    Waiting Time (WT) = Turnaround Time – Burst Time<br>
+                    Average Waiting Time = (Σ WT) / (number of processes)<br>
+                    Average Turnaround Time = (Σ TAT) / (number of processes)
+                </div>
+
+                <h2>What is FCFS Scheduling?</h2>
+                <p><strong>First Come First Serve (FCFS)</strong> is the simplest CPU scheduling algorithm. In this non‑preemptive discipline, the process that requests the CPU first is allocated the CPU first. It is implemented using a FIFO (First In First Out) queue. When a process enters the ready queue, its PCB (Process Control Block) is linked to the tail of the queue. The CPU scheduler picks the process from the head of the queue, runs it to completion, and then removes it. This algorithm is easy to understand and implement, which makes it popular in batch operating systems.</p>
+
+                <p>However, because FCFS is non‑preemptive, once a process gets the CPU, it holds it until it either terminates or performs an I/O operation. This can lead to the <strong>convoy effect</strong>, where many short processes wait behind one long process, significantly increasing average waiting time.</p>
+
+                <h2>How FCFS Works – Step by Step</h2>
+                <p>The scheduler calculates:</p>
+                <ul>
+                    <li><strong>Start time</strong> = max(previous finish time, arrival time)</li>
+                    <li><strong>Finish time</strong> = start time + burst time</li>
+                    <li><strong>Turnaround time</strong> = finish time – arrival time</li>
+                    <li><strong>Waiting time</strong> = turnaround time – burst time</li>
+                </ul>
+                <p>Then it displays the Gantt chart where each block’s width is proportional to the burst time, giving a visual representation of CPU allocation.</p>
+
+                <div class="example-box">
+                    <strong>📌 Example Walkthrough:</strong><br>
+                    Processes: P1(0,5), P2(1,3), P3(2,8)<br>
+                    – At time 0, only P1 has arrived → runs from 0 to 5.<br>
+                    – At time 5, P2 and P3 are ready → P2 runs next (arrival order).<br>
+                    – P2 runs from 5 to 8.<br>
+                    – P3 runs from 8 to 16.<br>
+                    Completion times: P1=5, P2=8, P3=16.<br>
+                    Turnaround: P1=5, P2=7, P3=14.<br>
+                    Waiting: P1=0, P2=4, P3=6.<br>
+                    Average waiting time = (0+4+6)/3 = 3.33.
+                </div>
+
+                <h2>Real‑Life Applications of FCFS</h2>
+                <p>FCFS scheduling is used in scenarios where the order of arrival naturally defines the processing order. Common examples include:</p>
+                <ul>
+                    <li><strong>Print queue management:</strong> Documents sent to a printer are printed in the order they were submitted.</li>
+                    <li><strong>Batch processing systems:</strong> Where jobs are executed sequentially without user interaction.</li>
+                    <li><strong>Ticket counters:</strong> Customers are served on a first‑come, first‑served basis.</li>
+                    <li><strong>Network packet forwarding:</strong> Some simple routers forward packets in the order they arrive.</li>
+                </ul>
+                <p>In operating systems, FCFS is rarely used as the primary scheduler because of its poor performance in interactive environments, but it is often used as a part of other algorithms (e.g., in multi‑level queue scheduling).</p>
+
+                <h2>Advantages of FCFS</h2>
+                <ul>
+                    <li><strong>Simplicity:</strong> Easy to understand and implement.</li>
+                    <li><strong>No starvation:</strong> Every process will eventually get CPU time.</li>
+                    <li><strong>Fair (in order):</strong> Processes are treated in the order they arrive.</li>
+                    <li><strong>Deterministic:</strong> The schedule is known once arrival times are fixed.</li>
+                </ul>
+
+                <h2>Disadvantages of FCFS</h2>
+                <ul>
+                    <li><strong>Convoy effect:</strong> A single long process can block many short ones, increasing average waiting time.</li>
+                    <li><strong>Poor response time:</strong> Not suitable for time‑sharing systems.</li>
+                    <li><strong>Non‑preemptive nature:</strong> Cannot interrupt a running process even if a more urgent job arrives.</li>
+                    <li><strong>High average turnaround time compared to SJF.</strong></li>
+                </ul>
+
+                <h2>Why Learn FCFS?</h2>
+                <p>Understanding FCFS is essential for grasping more advanced scheduling algorithms. It is the foundation of many queuing systems and helps students appreciate the trade‑offs between fairness, efficiency, and complexity. The interactive simulator above lets you experiment with different arrival times and burst times to see the effects on waiting time and Gantt chart.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 VaultKit Products – CPU Scheduling Simulator</p>
+    </footer>
+
+    <script>
+        function getProcesses() {
+            const rows = document.querySelectorAll('#tableBody tr');
+            return Array.from(rows).map((row, idx) => ({
+                id: `P${idx+1}`,
+                arrival: parseInt(row.querySelector('.arrival').value) || 0,
+                burst: parseInt(row.querySelector('.burst').value) || 1
+            }));
+        }
+
+        function simulateFCFS() {
+            let processes = getProcesses();
+            if (processes.length === 0) return;
+            
+            processes.sort((a, b) => a.arrival - b.arrival);
+            let currentTime = 0;
+            let gantt = [];
+            let results = [];
+            
+            for (let p of processes) {
+                if (currentTime < p.arrival) currentTime = p.arrival;
+                const start = currentTime;
+                const finish = currentTime + p.burst;
+                gantt.push({ process: p.id, start, finish });
+                const tat = finish - p.arrival;
+                const wt = tat - p.burst;
+                results.push({ ...p, finish, tat, wt });
+                currentTime = finish;
+            }
+            
+            const avgWT = results.reduce((sum, p) => sum + p.wt, 0) / results.length;
+            const avgTAT = results.reduce((sum, p) => sum + p.tat, 0) / results.length;
+            
+            // Render Gantt chart
+            const ganttDiv = document.getElementById('ganttChart');
+            ganttDiv.innerHTML = '';
+            gantt.forEach(block => {
+                const div = document.createElement('div');
+                div.className = 'gantt-block';
+                div.textContent = `${block.process} (${block.start}-${block.finish})`;
+                ganttDiv.appendChild(div);
+            });
+            
+            // Render results table
+            const metricsBody = document.getElementById('metricsBody');
+            metricsBody.innerHTML = '';
+            results.forEach(p => {
+                const row = `<tr><td>${p.id}</td><td>${p.arrival}</td><td>${p.burst}</td><td>${p.finish}</td><td>${p.tat}</td><td>${p.wt}</td></tr>`;
+                metricsBody.innerHTML += row;
+            });
+            
+            document.getElementById('avgStats').innerHTML = `
+                <strong>Average Waiting Time:</strong> ${avgWT.toFixed(2)} &nbsp;|&nbsp;
+                <strong>Average Turnaround Time:</strong> ${avgTAT.toFixed(2)}
+            `;
+            
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function attachRemoveEvents() {
+            document.querySelectorAll('.remove-row').forEach(btn => {
+                btn.onclick = function() {
+                    if (document.querySelectorAll('#tableBody tr').length > 1) {
+                        this.closest('tr').remove();
+                        document.querySelectorAll('#tableBody tr').forEach((row, idx) => {
+                            row.cells[0].textContent = `P${idx+1}`;
+                        });
+                    } else {
+                        alert('At least one process required');
+                    }
+                };
+            });
+        }
+
+        document.getElementById('addRow').addEventListener('click', () => {
+            const tbody = document.getElementById('tableBody');
+            const rowCount = tbody.children.length + 1;
+            const row = document.createElement('tr');
+            row.innerHTML = `<td>P${rowCount}</td><td><input type="number" class="arrival" value="0" step="1"></td><td><input type="number" class="burst" value="1" step="1"></td><td><button class="remove-row">✖</button></td>`;
+            tbody.appendChild(row);
+            attachRemoveEvents();
+        });
+
+        attachRemoveEvents();
+        document.getElementById('simulateBtn').addEventListener('click', simulateFCFS);
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            document.getElementById('results').style.display = 'none';
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = `
+                <tr><td>P1</td><td><input type="number" class="arrival" value="0" step="1"></td><td><input type="number" class="burst" value="5" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+                <tr><td>P2</td><td><input type="number" class="arrival" value="1" step="1"></td><td><input type="number" class="burst" value="3" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+                <tr><td>P3</td><td><input type="number" class="arrival" value="2" step="1"></td><td><input type="number" class="burst" value="8" step="1"></td><td><button class="remove-row">✖</button></td></tr>
+            `;
+            attachRemoveEvents();
+        });
+    </script>
+</body>
+</html>

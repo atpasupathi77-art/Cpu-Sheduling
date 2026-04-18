@@ -1,0 +1,262 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    overflow-x: hidden;
+    width: 100%;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #F8FAFC;
+    color: #0F172A;
+    line-height: 1.5;
+}
+
+/* Navbar – Sky Blue Theme */
+.navbar {
+    background: #299ACE;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: white;
+    font-weight: 800;
+    font-size: 1.4rem;
+}
+
+.logo i { font-size: 1.8rem; }
+
+.nav-links {
+    display: flex;
+    gap: 0.5rem;
+    list-style: none;
+    flex-wrap: wrap;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    transition: 0.3s;
+    font-size: 0.9rem;
+}
+
+.nav-links a:hover, .nav-links a.active {
+    background: rgba(255,255,255,0.2);
+}
+
+.main-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    width: 100%;
+}
+
+.tool-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    border: 1px solid #E2E8F0;
+}
+
+.tool-status {
+    display: inline-block;
+    background: #E0F2FE;
+    color: #299ACE;
+    padding: 0.3rem 1rem;
+    border-radius: 40px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.page-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.page-subtitle {
+    color: #64748B;
+    margin-bottom: 2rem;
+}
+
+/* Process Table */
+.process-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1.5rem;
+}
+
+.process-table th, .process-table td {
+    border: 1px solid #E2E8F0;
+    padding: 0.75rem;
+    text-align: center;
+}
+
+.process-table th {
+    background: #F8FAFC;
+    font-weight: 600;
+    color: #299ACE;
+}
+
+.process-table input {
+    width: 80px;
+    padding: 0.4rem;
+    text-align: center;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+}
+
+.btn-add {
+    background: #299ACE;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 40px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.btn-add:hover {
+    background: #1E7BA3;
+}
+
+.btn-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 1.5rem 0;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border-radius: 40px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: 0.2s;
+}
+
+.btn-primary {
+    background: #299ACE;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #1E7BA3;
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background: #F1F5F9;
+    color: #334155;
+    border: 1px solid #E2E8F0;
+}
+
+/* Gantt Chart */
+.gantt-container {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+}
+
+.gantt-chart {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: flex-start;
+}
+
+.gantt-block {
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 8px;
+    min-width: 80px;
+    color: white;
+    font-weight: 500;
+}
+
+/* Colors for different algorithms (set inline) */
+.results {
+    background: #F8FAFC;
+    padding: 1rem;
+    border-radius: 16px;
+    margin: 1rem 0;
+}
+
+.results p {
+    margin: 0.5rem 0;
+    font-weight: 500;
+}
+
+.formula-section {
+    background: #F1F5F9;
+    padding: 1.5rem;
+    border-radius: 20px;
+    margin-top: 2rem;
+}
+
+.formula-section h3 {
+    margin-bottom: 0.5rem;
+    color: #299ACE;
+}
+
+.formula-section p, .formula-section li {
+    margin-bottom: 0.5rem;
+    color: #334155;
+}
+
+.footer {
+    background: #299ACE;
+    color: #ffffff;
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    font-size: 1.25rem;
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        text-align: center;
+    }
+    .main-container {
+        padding: 1rem;
+    }
+    .tool-card {
+        padding: 1rem;
+    }
+    .page-title {
+        font-size: 1.5rem;
+    }
+    .process-table th, .process-table td {
+        padding: 0.4rem;
+    }
+    .process-table input {
+        width: 60px;
+    }
+    .gantt-block {
+        min-width: 60px;
+        font-size: 0.75rem;
+    }
+}
